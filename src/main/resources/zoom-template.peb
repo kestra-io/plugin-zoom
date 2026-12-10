@@ -1,0 +1,24 @@
+[{{ execution.namespace }}] {{ execution.flowId }} ➛ {{ execution.state.current }}
+{% if firstFailed is defined and firstFailed != false %}Failed on task `{{ firstFailed.taskId }}`{% elseif execution.state.current == 'SUCCESS' %}Succeeded{% else %}{{ execution.state.current }}{% endif %} after {{ duration }}
+
+Namespace: {{ execution.namespace }}
+Flow ID: {{ execution.flowId }}
+Execution ID: {{ execution.id }}
+Execution Status: {{ execution.state.current }}
+Start date: {{ startDate }}
+Duration: {{ duration }}
+{%- if lastTask is defined %}
+Final task ID: {{ lastTask.taskId }}
+{%- endif %}
+{%- if customFields is defined and customFields is not empty %}
+{%- for entry in customFields %}
+{{ entry.key }}: {{ entry.value }}
+{%- endfor %}
+{%- endif %}
+{%- if link is defined %}
+Details: {{ link }}
+{%- endif %}
+{%- if customMessage is defined %}
+
+{{ customMessage }}
+{%- endif -%}

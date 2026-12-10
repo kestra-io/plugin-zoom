@@ -46,7 +46,7 @@
 ## What
 
 - Provides plugin components under `io.kestra.plugin.zoom`.
-- Includes classes such as `SendMessage`, `AbstractZoomConnection`.
+- Includes classes such as `SendMessage`, `ZoomExecution`, `ZoomTemplate`, `AbstractZoomConnection`.
 
 ## Documentation
 * Full documentation can be found under: [kestra.io/docs](https://kestra.io/docs)

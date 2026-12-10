@@ -1,0 +1,36 @@
+id: zoom
+namespace: io.kestra.tests
+
+inputs:
+  - id: url
+    type: STRING
+    required: true
+    defaults: "http://localhost:59443"
+
+tasks:
+  - id: zoom
+    type: io.kestra.plugin.zoom.ZoomExecution
+    accountId: test-account
+    clientId: test-client
+    clientSecret: test-secret
+    userId: test-user
+    channel: test-channel
+    baseUrl: "{{ inputs.url }}/"
+    customFields:
+      Env: DEV
+      Cloud: GCP
+    customMessage: myCustomMessage
+    executionId: "{{ trigger.executionId }}"
+
+triggers:
+  - id: on_failure
+    type: io.kestra.plugin.core.trigger.Flow
+    inputs:
+      url: "{{ inputs.url }}"
+    conditions:
+      - type: io.kestra.plugin.core.condition.ExecutionFlow
+        namespace: io.kestra.tests
+        flowId: main-flow-that-fails
+      - type: io.kestra.plugin.core.condition.ExecutionStatus
+        in:
+          - FAILED
