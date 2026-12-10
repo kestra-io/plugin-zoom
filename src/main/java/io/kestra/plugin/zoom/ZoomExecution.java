@@ -102,7 +102,7 @@ public class ZoomExecution extends ZoomTemplate implements ExecutionInterface, R
 
     @Override
     public Output run(RunContext runContext) throws Exception {
-        var rTemplateUri = runContext.render(this.templateUri).as(String.class).orElse(DEFAULT_TEMPLATE);
+        var rTemplateUri = runContext.render(this.templateUri).as(String.class).filter(t -> !t.isBlank()).orElse(DEFAULT_TEMPLATE);
         var variables = ExecutionService.executionMap(runContext, this);
 
         var message = renderTemplate(runContext, rTemplateUri, variables);

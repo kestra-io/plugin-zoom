@@ -205,6 +205,28 @@ class ZoomExecutionTest {
     }
 
     @Test
+    void shouldShowFailedStatusWhenNoTaskFailed() throws Exception {
+        var runContext = createRunContext();
+        var task = createTask("test-channel");
+
+        var message = task.renderTemplate(runContext, "zoom-template.peb", variables("FAILED", false));
+
+        assertThat(message, containsString("FAILED after PT1S"));
+        assertThat(message, not(containsString("Succeeded")));
+    }
+
+    @Test
+    void shouldShowWarningStatusWhenNoTaskFailed() throws Exception {
+        var runContext = createRunContext();
+        var task = createTask("test-channel");
+
+        var message = task.renderTemplate(runContext, "zoom-template.peb", variables("WARNING", false));
+
+        assertThat(message, containsString("WARNING after PT1S"));
+        assertThat(message, not(containsString("Succeeded")));
+    }
+
+    @Test
     void shouldSendRenderedMessageToChannel() throws Exception {
         RunContext runContext = createRunContext();
         TestZoomExecution task = createTask("test-channel");
