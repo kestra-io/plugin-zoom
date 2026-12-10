@@ -3,7 +3,7 @@
 ## What
 
 - Provides plugin components under `io.kestra.plugin.zoom`.
-- Includes classes such as `SendMessage`, `AbstractZoomConnection`.
+- Includes classes such as `SendMessage`, `ZoomExecution`, `ZoomTemplate`, `AbstractZoomConnection`.
 
 ## Why
 
@@ -25,8 +25,9 @@ Infrastructure dependencies (Docker Compose services):
 
 ### Key Plugin Classes
 
-
 - `io.kestra.plugin.zoom.SendMessage`
+- `io.kestra.plugin.zoom.ZoomExecution`
+- `io.kestra.plugin.zoom.ZoomTemplate`
 - `io.kestra.plugin.zoom.AbstractZoomConnection`
 
 ### Project Structure

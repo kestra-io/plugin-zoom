@@ -1,0 +1,32 @@
+id: zoom-successful
+namespace: io.kestra.tests
+
+inputs:
+  - id: url
+    type: STRING
+    required: true
+    defaults: "http://localhost:59443"
+
+tasks:
+  - id: zoom-successful
+    type: io.kestra.plugin.zoom.ZoomExecution
+    accountId: test-account
+    clientId: test-client
+    clientSecret: test-secret
+    userId: test-user
+    channel: test-channel
+    baseUrl: "{{ inputs.url }}/"
+    executionId: "{{ trigger.executionId }}"
+
+triggers:
+  - id: on_success
+    type: io.kestra.plugin.core.trigger.Flow
+    inputs:
+      url: "{{ inputs.url }}"
+    conditions:
+      - type: io.kestra.plugin.core.condition.ExecutionFlow
+        namespace: io.kestra.tests
+        flowId: main-flow-that-succeeds
+      - type: io.kestra.plugin.core.condition.ExecutionStatus
+        in:
+          - SUCCESS
