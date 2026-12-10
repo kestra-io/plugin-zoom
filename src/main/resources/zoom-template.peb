@@ -1,5 +1,5 @@
 [{{ execution.namespace }}] {{ execution.flowId }} ➛ {{ execution.state.current }}
-{% if firstFailed == false %}Succeeded{% else %}Failed on task `{{ firstFailed.taskId }}`{% endif %} after {{ duration }}
+{% if firstFailed is defined and firstFailed != false %}Failed on task `{{ firstFailed.taskId }}`{% elseif firstFailed is defined %}Succeeded{% else %}{{ execution.state.current }}{% endif %} after {{ duration }}
 
 Namespace: {{ execution.namespace }}
 Flow ID: {{ execution.flowId }}

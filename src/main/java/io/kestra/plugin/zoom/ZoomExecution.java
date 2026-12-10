@@ -25,10 +25,13 @@ import java.util.Map;
 @NoArgsConstructor
 @Schema(
     title = "Send a Zoom Team Chat message with the execution information",
-    description = "The message includes a link to the execution page in the UI, the execution ID, namespace, flow name, start date, duration, final status, and the last task ID.\n\n" +
-        "Use this task only in a flow that has a [Flow trigger](https://kestra.io/docs/administrator-guide/monitoring). " +
-        "Don't use it in `errors` tasks, because the current execution is still running there and its final state and duration are not available. " +
-        "For `errors` tasks, use the `io.kestra.plugin.zoom.SendMessage` task instead."
+    description = """
+        The message includes a link to the execution page in the UI, the execution ID, namespace, flow name, start date, duration, final status, and the last task ID.
+
+        Use this task only in a flow that has a [Flow trigger](https://kestra.io/docs/administrator-guide/monitoring).
+        Don't use it in `errors` tasks, because the current execution is still running there and its final state and duration are not available.
+        For `errors` tasks, use the `io.kestra.plugin.zoom.SendMessage` task instead.
+        """
 )
 @Plugin(
     examples = {
@@ -52,9 +55,14 @@ import java.util.Map;
                 triggers:
                   - id: failed_prod_workflows
                     type: io.kestra.plugin.core.trigger.Flow
-                    dependsOn:
-                      - states: [ FAILED, WARNING ]
-                        when: "{{ flow.namespace | startsWith('prod') }}"
+                    conditions:
+                      - type: io.kestra.plugin.core.condition.ExecutionStatus
+                        in:
+                          - FAILED
+                          - WARNING
+                      - type: io.kestra.plugin.core.condition.ExecutionNamespace
+                        namespace: prod
+                        prefix: true
                 """
         )
     }
@@ -87,17 +95,17 @@ public class ZoomExecution extends ZoomTemplate implements ExecutionInterface, R
 
     @Schema(
         title = "Template to use",
-        description = "Classpath path of a Pebble template used to build the message. Defaults to `zoom-template.peb`."
+        description = "Classpath path of a Pebble template (`.peb` file) used to build the message. Defaults to `zoom-template.peb`."
     )
     @PluginProperty(group = "advanced")
     private Property<String> templateUri;
 
     @Override
     public Output run(RunContext runContext) throws Exception {
-        String template = runContext.render(this.templateUri).as(String.class).orElse(DEFAULT_TEMPLATE);
-        Map<String, Object> variables = ExecutionService.executionMap(runContext, this);
+        var rTemplateUri = runContext.render(this.templateUri).as(String.class).orElse(DEFAULT_TEMPLATE);
+        var variables = ExecutionService.executionMap(runContext, this);
 
-        String message = renderTemplate(runContext, template, variables);
+        var message = renderTemplate(runContext, rTemplateUri, variables);
 
         return Output.builder()
             .messageId(send(runContext, message))

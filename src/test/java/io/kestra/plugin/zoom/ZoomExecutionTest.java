@@ -9,6 +9,7 @@ import io.micronaut.context.ApplicationContext;
 import io.micronaut.runtime.server.EmbeddedServer;
 import jakarta.inject.Inject;
 import lombok.experimental.SuperBuilder;
+import lombok.NoArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
@@ -22,7 +23,6 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -37,7 +37,7 @@ class ZoomExecutionTest {
     private ApplicationContext applicationContext;
 
     @SuperBuilder
-    @lombok.NoArgsConstructor(force = true)
+    @NoArgsConstructor(force = true)
     public static class TestZoomExecution extends ZoomExecution {
         private String oauthTokenUrl;
 
@@ -172,6 +172,39 @@ class ZoomExecutionTest {
     }
 
     @Test
+    void shouldRejectTemplateThatIsNotPeb() {
+        var runContext = createRunContext();
+        var task = createTask("test-channel");
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> task.renderTemplate(runContext, "application.yml", Map.of())
+        );
+    }
+
+    @Test
+    void shouldRejectTemplatePathWithParentSegments() {
+        var runContext = createRunContext();
+        var task = createTask("test-channel");
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> task.renderTemplate(runContext, "../zoom-template.peb", Map.of())
+        );
+    }
+
+    @Test
+    void shouldRejectNullTemplate() {
+        var runContext = createRunContext();
+        var task = createTask("test-channel");
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> task.renderTemplate(runContext, null, Map.of())
+        );
+    }
+
+    @Test
     void shouldSendRenderedMessageToChannel() throws Exception {
         RunContext runContext = createRunContext();
         TestZoomExecution task = createTask("test-channel");
@@ -195,5 +228,19 @@ class ZoomExecutionTest {
         TestZoomExecution task = createTask("test-channel");
 
         assertThat(runContext.render(task.getExecutionId()).as(String.class).orElseThrow(), equalTo("current-exec"));
+    }
+
+    @Test
+    void shouldRenderWhenFirstFailedIsNotSet() throws Exception {
+        RunContext runContext = createRunContext();
+        TestZoomExecution task = createTask("test-channel");
+
+        Map<String, Object> variables = variables("FAILED", false);
+        variables.remove("firstFailed");
+
+        String message = task.renderTemplate(runContext, "zoom-template.peb", variables);
+
+        assertThat(message, containsString("FAILED after PT1S"));
+        assertThat(message, not(containsString("Failed on task")));
     }
 }

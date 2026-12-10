@@ -47,33 +47,36 @@ public abstract class ZoomTemplate extends AbstractZoomConnection {
     private Property<String> toContact;
 
     protected String renderTemplate(RunContext runContext, String templateUri, Map<String, Object> variables) throws Exception {
+        if (templateUri == null || !templateUri.endsWith(".peb") || templateUri.contains("..")) {
+            throw new IllegalArgumentException("Template URI must be a valid .peb resource path");
+        }
         try (var in = this.getClass().getClassLoader().getResourceAsStream(templateUri)) {
             if (in == null) {
                 throw new IllegalArgumentException("Template not found on classpath: " + templateUri);
             }
-            String template = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            var template = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             return runContext.render(template, variables);
         }
     }
 
     protected String send(RunContext runContext, String message) throws Exception {
-        String userId = runContext.render(this.userId)
+        var rUserId = runContext.render(this.userId)
             .as(String.class)
             .orElseThrow(() -> new IllegalArgumentException("'userId' is required"));
-        String channel = runContext.render(this.channel).as(String.class).orElse(null);
-        String toContact = runContext.render(this.toContact).as(String.class).orElse(null);
+        var rChannel = runContext.render(this.channel).as(String.class).orElse(null);
+        var rToContact = runContext.render(this.toContact).as(String.class).orElse(null);
 
-        if ((channel == null || channel.isBlank()) == (toContact == null || toContact.isBlank())) {
+        if ((rChannel == null || rChannel.isBlank()) == (rToContact == null || rToContact.isBlank())) {
             throw new IllegalArgumentException("Exactly one of 'channel' or 'toContact' must be provided");
         }
 
-        Map<String, Object> body = (channel != null && !channel.isBlank())
-            ? Map.of("message", message, "to_channel", channel)
-            : Map.of("message", message, "to_contact", toContact);
+        var body = (rChannel != null && !rChannel.isBlank())
+            ? Map.of("message", message, "to_channel", rChannel)
+            : Map.of("message", message, "to_contact", rToContact);
 
-        String url = getBaseUrl(runContext) + "chat/users/" + URLEncoder.encode(userId, StandardCharsets.UTF_8) + "/messages";
+        var url = getBaseUrl(runContext) + "chat/users/" + URLEncoder.encode(rUserId, StandardCharsets.UTF_8) + "/messages";
 
-        HttpRequest request = createAuthenticatedRequest(runContext, "POST", url, HttpRequest.JsonRequestBody.of(body));
+        var request = createAuthenticatedRequest(runContext, "POST", url, HttpRequest.JsonRequestBody.of(body));
         var response = execute(runContext, request, SendMessageResponse.class);
 
         var responseBody = response.getBody();
